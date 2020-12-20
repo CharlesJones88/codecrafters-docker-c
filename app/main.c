@@ -19,14 +19,14 @@ int main(int argc, char *argv[])
 	pipe(out);
 	pipe(err);
 
-	if (stat("/tmp/docker_env", NULL) != 0)
-	{
-		if (mkdir("/tmp/docker_env", 0777) != 0)
-		{
-			perror("mkdir");
-			return 1;
-		}
-	}
+	// if (stat("/tmp/docker_env", NULL) != 0)
+	// {
+	// 	if (mkdir("/tmp/docker_env", 0777) != 0)
+	// 	{
+	// 		perror("mkdir");
+	// 		return 1;
+	// 	}
+	// }
 
 	int child_pid = fork();
 	if (child_pid == -1)
@@ -35,12 +35,12 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	chdir("/tmp/docker_env");
-	if (chroot("/tmp/docker_env") != 0)
-	{
-		perror("chroot /tmp/docker_env");
-		return 1;
-	}
+	// chdir("/tmp/docker_env");
+	// if (chroot("/tmp/docker_env") != 0)
+	// {
+	// 	perror("chroot /tmp/docker_env");
+	// 	return 1;
+	// }
 
 	if (child_pid == 0)
 	{
