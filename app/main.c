@@ -27,6 +27,7 @@ int main(int argc, char *argv[])
 			perror("mkdir");
 			return 1;
 		}
+		printf("successfully created dir");
 	}
 
 	chdir("/tmp/docker_env");
