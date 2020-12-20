@@ -44,7 +44,6 @@ int main(int argc, char *argv[])
 
 	if (child_pid == 0)
 	{
-		printf("running child");
 		// Replace current program with calling program
 		close(out[0]);
 		close(err[0]);
