@@ -11,10 +11,7 @@ int main(int argc, char *argv[])
 	setbuf(stdout, NULL);
 
 	// Uncomment this block to pass the first stage
-	for (int i = 0; i < argc; ++i)
-	{
-		printf("%s\n", argv[i]);
-	}
+	//
 	char *command = argv[3];
 	int out[2];
 	int err[2];
@@ -45,8 +42,21 @@ int main(int argc, char *argv[])
 			return 1;
 		}
 	}
-	char *args[] = {"cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin", 0};
-	execv("/bin/cp", args);
+
+	char *src_path = "/usr/local/bin/docker-explorer";
+	char *dst_path = "/tmp/docker_env/usr/local/bin/docker-explorer";
+	FILE* in_file = fopen(src_path, "rb");
+	FILE* out_file = fopen(dst_path, "wb");
+	size_t len = 0;
+	char buffer[BUFSIZ] = {'\0'};
+
+	while ((len = fread(buffer, BUFSIZ, 1, in_file)) > 0)
+	{
+		fwrite(buffer, BUFSIZ, 1, out_file);
+	}
+	fclose(in_file);
+	fclose(out_file);
+
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
 	{
@@ -64,6 +74,7 @@ int main(int argc, char *argv[])
 	if (child_pid == 0)
 	{
 		// Replace current program with calling program
+		printf("%s\n", command);
 		close(out[0]);
 		close(err[0]);
 		dup2(out[1], STDOUT_FILENO);
