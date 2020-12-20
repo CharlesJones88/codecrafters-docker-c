@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sched.h>
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
@@ -54,6 +55,7 @@ int main(int argc, char *argv[])
 	}
 
 	int child_pid = fork();
+	setns(child_pid, 1);
 	if (child_pid == -1)
 	{
 		printf("Error forking!");
