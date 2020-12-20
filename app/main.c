@@ -27,13 +27,16 @@ int main(int argc, char *argv[])
 			return 1;
 		}
 	}
+	printf("created dir");
 
 	chdir("/tmp/docker_env");
+	printf("changing dir");
 	if (chroot("/tmp/docker_env") != 0)
 	{
 		perror("chroot /tmp/docker_env");
 		return 1;
 	}
+	printf("chroot done");
 
 	int child_pid = fork();
 	if (child_pid == -1)
