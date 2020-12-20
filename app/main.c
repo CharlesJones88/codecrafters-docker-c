@@ -53,10 +53,10 @@ int main(int argc, char *argv[])
 		}
 		int waitstatus;
 		wait(&waitstatus);
-		int i = WEXITSTATUS(waitstatus);
+		int code = WEXITSTATUS(waitstatus);
 		close(out[0]);
 		close(err[0]);
-		// return code;
+		return code;
 	}
 
 	return 0;
