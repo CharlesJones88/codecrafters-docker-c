@@ -42,8 +42,24 @@ int main(int argc, char *argv[])
 			return 1;
 		}
 	}
+	char *src_path = "/usr/local/bin/docker-explorer";
+	char *dst_path = "/tmp/docker_env/usr/local/bin";
 
-	execl("/bin/cp", "-ip", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin", (char*)0);
+	FILE *src_file, *dst_file;
+
+	src_file = fopen(src_path, "rb");
+	dst_file = fopen(dst_path, "wb");
+
+	size_t n, m;
+	unsigned char buff[8192];
+	do {
+		n = fread(buff, 1, sizeof buff, src_file);
+		if (n) m = fwrite(buff, 1, n, dst_file);
+		else m = 0;
+	} while ((n > 0) && (n == m));
+
+	fclose(src_file);
+	fclose(dst_file);
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
