@@ -11,6 +11,10 @@ int main(int argc, char *argv[])
 	// Uncomment this block to pass the first stage
 	//
 	char *command = argv[3];
+	for (int i = 0; i < argc; ++i)
+	{
+		printf(argv[i]);
+	}
 	int out[2];
 	int err[2];
 	int code = 0;
@@ -41,7 +45,7 @@ int main(int argc, char *argv[])
 		// We're in parent
 
 		char std_out[1];
-		while(read(out[0], std_out, STDOUT_FILENO) > 0)
+		while (read(out[0], std_out, STDOUT_FILENO) > 0)
 		{
 			write(STDOUT_FILENO, std_out, STDOUT_FILENO);
 		}
