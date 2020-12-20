@@ -7,11 +7,12 @@ int main(int argc, char *argv[]) {
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
-	printf("Your code goes here!\n");
-
 	// Uncomment this block to pass the first stage
 	// 
 	char *command = argv[3];
+	printf(argv[0]);
+	printf(argv[1]);
+	printf(argv[2]);
 	printf(argv[3]);
 	int child_pid = fork();
 	if (child_pid == -1) {
