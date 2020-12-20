@@ -21,6 +21,7 @@ int main(int argc, char *argv[])
 
 	if (stat("/tmp/docker_env", NULL) != 0)
 	{
+		printf("making dir");
 		if (mkdir("/tmp/docker_env", 0777) != 0)
 		{
 			perror("mkdir");
