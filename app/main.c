@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
 	char *command = argv[3];
 	for (int i = 0; i < argc; ++i)
 	{
-		if (strcmp(argv[4], "echo") != 0 || strcmp(argv[4], "echo_stderr") != 0)
+		if (strcmp(argv[4], "echo") != 0 && strcmp(argv[4], "echo_stderr") != 0)
 		{
 			printf(argv[i]);
 			printf("\n");
