@@ -10,6 +10,8 @@ int main(int argc, char *argv[]) {
 	// Uncomment this block to pass the first stage
 	// 
 	char *command = argv[3];
+	int return_type = 0;
+	pipe(return_type);
 	int child_pid = fork();
 	if (child_pid == -1) {
 	    printf("Error forking!");
@@ -22,6 +24,7 @@ int main(int argc, char *argv[]) {
 	} else {
 		   // We're in parent
 		   wait(NULL);
+		   return return_type;
 	}
 
 	return 0;
