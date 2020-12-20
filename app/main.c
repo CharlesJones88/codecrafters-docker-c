@@ -11,9 +11,11 @@ int main(int argc, char *argv[])
 	// Uncomment this block to pass the first stage
 	//
 	char *command = argv[3];
-	int fd[2];
+	int out[2];
+	int err[2];
 	int code = 0;
-	pipe(fd);
+	pipe(out);
+	pipe(err);
 	int child_pid = fork();
 	if (child_pid == -1)
 	{
@@ -24,19 +26,24 @@ int main(int argc, char *argv[])
 	if (child_pid == 0)
 	{
 		// Replace current program with calling program
-		close(fd[0]);
-		code = execv(command, &argv[3]);
-		write(fd[1], &code, sizeof(code));
-		close(fd[1]);
+		close(out[0]);
+		close(err[0]);
+		dup2(out[1], STDOUT_FILENO);
+		dup2(err[1], STDERR_FILENO);
+		execv(command, &argv[3]);
+		// write(fd[1], &code, sizeof(code));
 	}
 	else
 	{
-		close(fd[1]);
+		close(out[1]);
+		close(err[1]);
 		// We're in parent
+		read(out[0], &code, STDOUT_FILENO);
+		close(out[0]);
+		close(err[0]);
 		wait(NULL);
-		read(fd[0], &code, sizeof(code));
-		close(fd[0]);
-		return code;
+		// close(fd[0]);
+		// return code;
 	}
 
 	return 0;
