@@ -40,14 +40,15 @@ int main(int argc, char *argv[])
 		close(err[1]);
 		// We're in parent
 
-		char reading_buf[1];
-		while(read(out[0], reading_buf, STDOUT_FILENO) > 0)
+		char std_out[1];
+		while(read(out[0], std_out, STDOUT_FILENO) > 0)
 		{
-			write(STDOUT_FILENO, reading_buf, STDOUT_FILENO);
+			write(STDOUT_FILENO, std_out, STDOUT_FILENO);
 		}
-		while (read(err[0], reading_buf, STDERR_FILENO) > 0)
+		char std_err[1];
+		while (read(err[0], std_err, STDERR_FILENO) > 0)
 		{
-			write(STDERR_FILENO, reading_buf, STDERR_FILENO);
+			write(STDERR_FILENO, std_err, STDERR_FILENO);
 		}
 		wait(NULL);
 		close(out[0]);
