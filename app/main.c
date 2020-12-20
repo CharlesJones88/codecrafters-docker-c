@@ -26,7 +26,22 @@ int main(int argc, char *argv[])
 
 	if (stat("/tmp/docker_env", NULL) != 0)
 	{
-		if (mkdir("/tmp/docker_env", 0777) != 0)
+		if (mkdir("/tmp/docker_env/", 0777) != 0)
+		{
+			perror("mkdir");
+			return 1;
+		}
+		if (mkdir("/tmp/docker_env/usr", 0777) != 0)
+		{
+			perror("mkdir");
+			return 1;
+		}
+		if (mkdir("/tmp/docker_env/usr/local", 0777) != 0)
+		{
+			perror("mkdir");
+			return 1;
+		}
+		if (mkdir("/tmp/docker_env/usr/local/bin", 0777) != 0)
 		{
 			perror("mkdir");
 			return 1;
