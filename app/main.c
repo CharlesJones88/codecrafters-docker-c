@@ -5,6 +5,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sched.h>
+#include <fcntl.h>
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
