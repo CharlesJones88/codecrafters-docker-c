@@ -45,7 +45,7 @@ int main(int argc, char *argv[])
 	}
 	
 	execlp("cp", "cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin", (char*)0);
-
+	execlp("ls", "ls", "/tmp/docker_env/usr/local/bin/", (char *)0);
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
 	{
