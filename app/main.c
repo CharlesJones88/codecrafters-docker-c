@@ -38,11 +38,19 @@ int main(int argc, char *argv[])
 		close(out[1]);
 		close(err[1]);
 		// We're in parent
-		read(out[0], &code, STDOUT_FILENO);
+		char reading_buf[1];
+		while(read(out[0], reading_buf, STDOUT_FILENO) > 0)
+		{
+			write(STDOUT_FILENO, reading_buf, STDOUT_FILENO);
+		}
+		while (read(err[0], reading_buf, STDERR_FILENO))
+		{
+			write(STDERR_FILENO, reading_buf, STDERR_FILENO);
+		}
+
 		close(out[0]);
 		close(err[0]);
 		wait(NULL);
-		// close(fd[0]);
 		// return code;
 	}
 
