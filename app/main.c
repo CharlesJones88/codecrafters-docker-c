@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
 	char *command = argv[3];
 	for (int i = 0; i < argc; ++i)
 	{
-		if (strcmp(argv[4], "echo") != 0 || strcmp(argv[4], "echo_stderr") != 0)
+		if (strcmp(argv[4], "echo") != 0 && strcmp(argv[4], "echo_stderr") != 0)
 		{
 			printf(argv[i]);
 			printf("\n");
@@ -39,6 +39,9 @@ int main(int argc, char *argv[])
 		dup2(out[1], STDOUT_FILENO);
 		dup2(err[1], STDERR_FILENO);
 		execv(command, &argv[3]);
+		int waitstatus;
+		wait(&waitstatus);
+
 		close(out[1]);
 		close(err[1]);
 	}
