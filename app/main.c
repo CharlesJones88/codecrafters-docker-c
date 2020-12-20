@@ -38,6 +38,8 @@ int main(int argc, char *argv[])
 		close(out[1]);
 		close(err[1]);
 		// We're in parent
+		wait(NULL);
+
 		char reading_buf[1];
 		while(read(out[0], reading_buf, STDOUT_FILENO) > 0)
 		{
@@ -50,7 +52,6 @@ int main(int argc, char *argv[])
 
 		close(out[0]);
 		close(err[0]);
-		wait(NULL);
 		// return code;
 	}
 
