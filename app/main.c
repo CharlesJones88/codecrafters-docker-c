@@ -27,6 +27,7 @@ int main(int argc, char *argv[])
 		close(fd[0]);
 		code = execv(command, &argv[3]);
 		write(fd[1], &code, sizeof(code));
+		close(fd[1]);
 	}
 	else
 	{
@@ -34,6 +35,7 @@ int main(int argc, char *argv[])
 		// We're in parent
 		wait(NULL);
 		read(fd[0], &code, sizeof(code));
+		close(fd[0]);
 		return code;
 	}
 
