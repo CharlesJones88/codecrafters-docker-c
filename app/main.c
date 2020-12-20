@@ -19,12 +19,7 @@ int main(int argc, char *argv[])
 	pipe(out);
 	pipe(err);
 
-	for (int i = 0; i < argc; ++i)
-	{
-		printf("%s\n", argv[i]);
-	}
-
-	if (stat("/tmp/docker_env", NULL) != 0)
+	if (access("/tmp/docker_env", F_OK) != 0)
 	{
 		if (mkdir("/tmp/docker_env/", 0777) != 0)
 		{
@@ -48,14 +43,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	FILE *source = fopen("/usr/local/bin/docker-explorer", "r");
-	FILE *target = fopen("/tmp/docker_env/usr/local/bin/docker-explorer", "w");
-	char ch;
-	while ((ch = fgetc(source)) != EOF)
-		fputc(ch, target);
-
-	fclose(source);
-	fclose(target);
+	execl("/bin/cp", "-i", "-p", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin/docker-explorer", (char *)0);
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
