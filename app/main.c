@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
 	pipe(out);
 	pipe(err);
 
-	if (stat("/tmp/docker_env", NULL) != 0)
+	if (stat("/tmp/docker_env", NULL) == 0)
 	{
 		if (mkdir("/tmp/docker_env", 0777) != 0)
 		{
