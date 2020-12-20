@@ -19,11 +19,6 @@ int main(int argc, char *argv[])
 	pipe(out);
 	pipe(err);
 
-	for (int i = 0; i < argc; ++i) 
-	{
-		printf("%s\n", argv[i]);
-	}
-
 	if (access("/tmp/docker_env", F_OK) != 0)
 	{
 		if (mkdir("/tmp/docker_env/", 0777) != 0)
