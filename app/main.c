@@ -12,7 +12,7 @@ int main(int argc, char *argv[]) {
 	// Uncomment this block to pass the first stage
 	// 
 	char *command = argv[3];
-	printf(command);
+	printf(argv[3]);
 	int child_pid = fork();
 	if (child_pid == -1) {
 	    printf("Error forking!");
