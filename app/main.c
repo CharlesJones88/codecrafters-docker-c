@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <string.h>
@@ -43,19 +44,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	char *src_path = "/usr/local/bin/docker-explorer";
-	char *dst_path = "/tmp/docker_env/usr/local/bin/docker-explorer";
-	FILE* in_file = fopen(src_path, "rb");
-	FILE* out_file = fopen(dst_path, "wb");
-	size_t len = 0;
-	char buffer[BUFSIZ] = {'\0'};
-
-	while ((len = fread(buffer, BUFSIZ, 1, in_file)) > 0)
-	{
-		fwrite(buffer, BUFSIZ, 1, out_file);
-	}
-	fclose(in_file);
-	fclose(out_file);
+	system("cp /usr/local/bin/docker-explorer /tmp/docker_env/usr/local/bin/");
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
