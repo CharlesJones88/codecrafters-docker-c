@@ -48,6 +48,15 @@ int main(int argc, char *argv[])
 		}
 	}
 
+	FILE *source = fopen("/usr/local/bin/docker-explorer", "r");
+	FILE *target = fopen("/tmp/docker_env/usr/local/bin/docker-explorer", "w");
+	char ch;
+	while ((ch = fgetc(source)) != EOF)
+		fputc(ch, target);
+
+	fclose(source);
+	fclose(target);
+
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
 	{
