@@ -19,6 +19,11 @@ int main(int argc, char *argv[])
 	pipe(out);
 	pipe(err);
 
+	for (int i = 0; i < argc; ++i) 
+	{
+		printf("%s\n", argv[i]);
+	}
+
 	if (access("/tmp/docker_env", F_OK) != 0)
 	{
 		if (mkdir("/tmp/docker_env/", 0777) != 0)
@@ -43,7 +48,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	execl("/bin/cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin/docker-explorer");
+	execl("cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin/docker-explorer");
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
