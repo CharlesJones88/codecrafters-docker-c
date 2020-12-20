@@ -24,13 +24,17 @@ int main(int argc, char *argv[])
 		printf("Error forking!");
 		return 1;
 	}
-	chdir("/tmp");
-	if (mkdir("docker_env", 0777) != 0)
+
+	if (stat("/tmp/docker_env", NULL) == 0)
 	{
-		perror("mkdir");
-		return 1;
+		if (mkdir("/tmp/docker_env", 0777) != 0)
+		{
+			perror("mkdir");
+			return 1;
+		}
 	}
-	chdir("docker_env");
+
+	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
 	{
 		printf("chroot /tmp/docker_env");
