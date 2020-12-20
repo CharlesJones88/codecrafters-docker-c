@@ -12,14 +12,6 @@ int main(int argc, char *argv[])
 	// Uncomment this block to pass the first stage
 	//
 	char *command = argv[3];
-	for (int i = 0; i < argc; ++i)
-	{
-		if (strcmp(argv[4], "echo") != 0 && strcmp(argv[4], "echo_stderr") != 0)
-		{
-			printf(argv[i]);
-			printf("\n");
-		}
-	}
 	int out[2];
 	int err[2];
 	int code = 0;
@@ -40,13 +32,6 @@ int main(int argc, char *argv[])
 		dup2(out[1], STDOUT_FILENO);
 		dup2(err[1], STDERR_FILENO);
 		execv(command, &argv[3]);
-		int waitstatus;
-		wait(&waitstatus);
-		int i = WEXITSTATUS(waitstatus);
-		if (strcmp(argv[4], "exit"))
-		{
-			printf("%d\n", i);
-		}
 		close(out[1]);
 		close(err[1]);
 	}
@@ -66,7 +51,9 @@ int main(int argc, char *argv[])
 		{
 			write(STDERR_FILENO, std_err, STDERR_FILENO);
 		}
-		wait(NULL);
+		int waitstatus;
+		wait(&waitstatus);
+		int i = WEXITSTATUS(waitstatus);
 		close(out[0]);
 		close(err[0]);
 		// return code;
