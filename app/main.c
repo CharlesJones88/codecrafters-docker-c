@@ -46,10 +46,10 @@ int main(int argc, char *argv[])
 		{
 			write(STDOUT_FILENO, reading_buf, STDOUT_FILENO);
 		}
-		while (read(err[0], reading_buf, STDERR_FILENO) > 0)
-		{
-			write(STDERR_FILENO, reading_buf, STDERR_FILENO);
-		}
+		// while (read(err[0], reading_buf, STDERR_FILENO) > 0)
+		// {
+		// 	write(STDERR_FILENO, reading_buf, STDERR_FILENO);
+		// }
 
 		close(out[0]);
 		close(err[0]);
