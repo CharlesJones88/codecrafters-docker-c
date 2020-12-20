@@ -28,19 +28,19 @@ int main(int argc, char *argv[])
 		}
 	}
 
+	chdir("/tmp/docker_env");
+	if (chroot("/tmp/docker_env") != 0)
+	{
+		perror("chroot /tmp/docker_env");
+		return 1;
+	}
+
 	int child_pid = fork();
 	if (child_pid == -1)
 	{
 		printf("Error forking!");
 		return 1;
 	}
-
-	// chdir("/tmp/docker_env");
-	// if (chroot("/tmp/docker_env") != 0)
-	// {
-	// 	perror("chroot /tmp/docker_env");
-	// 	return 1;
-	// }
 
 	if (child_pid == 0)
 	{
