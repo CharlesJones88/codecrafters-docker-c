@@ -43,7 +43,7 @@ int main(int argc, char *argv[])
 			return 1;
 		}
 	}
-	char* args = {"cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin"};
+	char* args[] = {"cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin"};
 	execv("/bin/cp", args);
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
