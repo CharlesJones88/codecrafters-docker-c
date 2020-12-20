@@ -42,7 +42,11 @@ int main(int argc, char *argv[])
 		execv(command, &argv[3]);
 		int waitstatus;
 		wait(&waitstatus);
-
+		int i = WEXITSTATUS(waitstatus);
+		if (strcmp(argv[4], "exit"))
+		{
+			printf("%d\n", i);
+		}
 		close(out[1]);
 		close(err[1]);
 	}
