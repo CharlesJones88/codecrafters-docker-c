@@ -28,13 +28,6 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	chdir("/tmp/docker_env");
-	if (chroot("/tmp/docker_env") != 0)
-	{
-		perror("chroot /tmp/docker_env");
-		return 1;
-	}
-
 	int child_pid = fork();
 	if (child_pid == -1)
 	{
@@ -49,6 +42,12 @@ int main(int argc, char *argv[])
 		close(err[0]);
 		dup2(out[1], STDOUT_FILENO);
 		dup2(err[1], STDERR_FILENO);
+		chdir("/tmp/docker_env");
+		if (chroot("/tmp/docker_env") != 0)
+		{
+			perror("chroot /tmp/docker_env");
+			return 1;
+		}
 		execv(command, &argv[3]);
 		close(out[1]);
 		close(err[1]);
