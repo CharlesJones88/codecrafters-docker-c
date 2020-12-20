@@ -65,7 +65,6 @@ int main(int argc, char *argv[])
 	if (child_pid == 0)
 	{
 		setpgid(child_pid,1);
-		setns(child_pid, 1);
 		// Replace current program with calling program
 		close(out[0]);
 		close(err[0]);
