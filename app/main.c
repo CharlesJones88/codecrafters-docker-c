@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
 	{
-		printf("chroot /tmp/docker_env");
+		perror("chroot /tmp/docker_env");
 		return 1;
 	}
 
