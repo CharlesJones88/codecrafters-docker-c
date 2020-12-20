@@ -31,7 +31,8 @@ int main(int argc, char *argv[])
 		dup2(out[1], STDOUT_FILENO);
 		dup2(err[1], STDERR_FILENO);
 		execv(command, &argv[3]);
-		// write(fd[1], &code, sizeof(code));
+		close(out[1]);
+		close(err[1]);
 	}
 	else
 	{
