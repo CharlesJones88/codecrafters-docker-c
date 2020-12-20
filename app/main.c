@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
 	chdir("/tmp");
 	if (mkdir("docker_env", 0777) != 0)
 	{
-		printf("Could not create env dir!");
+		perror("mkdir");
 		return 1;
 	}
 	chdir("docker_env");
