@@ -18,12 +18,6 @@ int main(int argc, char *argv[])
 	int code = 0;
 	pipe(out);
 	pipe(err);
-	int child_pid = fork();
-	if (child_pid == -1)
-	{
-		printf("Error forking!");
-		return 1;
-	}
 
 	if (stat("/tmp/docker_env", NULL) == 0)
 	{
@@ -38,6 +32,13 @@ int main(int argc, char *argv[])
 	if (chroot("/tmp/docker_env") != 0)
 	{
 		perror("chroot /tmp/docker_env");
+		return 1;
+	}
+
+	int child_pid = fork();
+	if (child_pid == -1)
+	{
+		printf("Error forking!");
 		return 1;
 	}
 
