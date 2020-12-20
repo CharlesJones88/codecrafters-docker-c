@@ -2,6 +2,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <string.h>
+#include <sys/stat.h>
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
@@ -21,6 +22,17 @@ int main(int argc, char *argv[])
 	if (child_pid == -1)
 	{
 		printf("Error forking!");
+		return 1;
+	}
+	if (mkdir("/tmp/docker_env", 0777) != 0)
+	{
+		printf("Could not create env dir!");
+		return 1;
+	}
+	chdir("/tmp/docker_env");
+	if (chroot("/tmp/docker_env") != 0)
+	{
+		printf("chroot /tmp/docker_env");
 		return 1;
 	}
 
