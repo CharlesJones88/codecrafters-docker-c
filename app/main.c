@@ -10,8 +10,8 @@ int main(int argc, char *argv[]) {
 	// Uncomment this block to pass the first stage
 	// 
 	char *command = argv[3];
-	int return_type = 0;
-	pipe(return_type);
+	int exit_code[2];
+	pipe(exit_code);
 	int child_pid = fork();
 	if (child_pid == -1) {
 	    printf("Error forking!");
@@ -20,11 +20,14 @@ int main(int argc, char *argv[]) {
 	
 	if (child_pid == 0) {
 		   // Replace current program with calling program
-	    execv(command, &argv[3]);
+	    int code = execv(command, &argv[3]);
+		write(exit_code[1], code, sizeof(int));
 	} else {
 		   // We're in parent
 		   wait(NULL);
-		   return return_type;
+		   int code = 0;
+		   read(exit_code[0], code, sizeof(int));
+		   return code;
 	}
 
 	return 0;
