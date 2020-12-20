@@ -74,7 +74,6 @@ int main(int argc, char *argv[])
 	if (child_pid == 0)
 	{
 		// Replace current program with calling program
-		printf("%s\n", command);
 		close(out[0]);
 		close(err[0]);
 		dup2(out[1], STDOUT_FILENO);
