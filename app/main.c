@@ -11,14 +11,16 @@ int main(int argc, char *argv[])
 	setbuf(stdout, NULL);
 
 	// Uncomment this block to pass the first stage
-	//
+	for (int i = 0; i < argc; ++i)
+	{
+		printf("%s\n", argv[i]);
+	}
 	char *command = argv[3];
 	int out[2];
 	int err[2];
 	int code = 0;
 	pipe(out);
 	pipe(err);
-
 
 	if (access("/tmp/docker_env", F_OK) != 0)
 	{
@@ -43,7 +45,7 @@ int main(int argc, char *argv[])
 			return 1;
 		}
 	}
-	char* args[] = {"cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin"};
+	char *args[] = {"cp", "/usr/local/bin/docker-explorer", "/tmp/docker_env/usr/local/bin"};
 	execv("/bin/cp", args);
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
