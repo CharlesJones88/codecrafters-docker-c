@@ -11,9 +11,13 @@ int main(int argc, char *argv[]) {
 	// 
 	char *command = argv[3];
 	printf(argv[0]);
+	printf("\n");
 	printf(argv[1]);
+	printf("\n");
 	printf(argv[2]);
+	printf("\n");
 	printf(argv[3]);
+	printf("\n");
 	int child_pid = fork();
 	if (child_pid == -1) {
 	    printf("Error forking!");
