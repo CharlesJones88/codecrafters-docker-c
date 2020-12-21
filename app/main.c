@@ -73,8 +73,7 @@ int worker(void *arg)
 		init_string(&s);
 		char buffer[BUFSIZ];
 		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
-		printf("%d\n", strlen(buffer));
-		curl_easy_setopt(curl, CURLOPT_URL, buffer);
+		curl_easy_setopt(curl, CURLOPT_URL, &buffer[0]);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
 
