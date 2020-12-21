@@ -143,7 +143,7 @@ int main(int argc, char *argv[])
 			perror("mkdir");
 			return 1;
 		}
-		system("cp -R /etc/ssl /tmp/docker_env/etc/ssl");
+		system("cp -R /etc/ssl/* /tmp/docker_env/etc/ssl/*");
 		system("ls /tmp/docker_env/etc/ssl");
 	}
 
