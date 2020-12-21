@@ -13,23 +13,27 @@
 #define CLONE_NEWPID 0x20000000
 #endif
 
-struct clone_args {
+struct clone_args
+{
 	char *command;
 	char **argv;
-	int (*out)[2];
-	int (*err)[2];
 };
+
+int out[2];
+int err[2];
+pipe(out);
+pipe(err);
 
 int worker(void *arg)
 {
-	struct clone_args *args = (struct clone_args*)args;
-	close((*args->out)[0]);
-	close((*args->err)[0]);
-	dup2((*args->out)[1], STDOUT_FILENO);
-	dup2((*args->err)[1], STDERR_FILENO);
+	struct clone_args *args = (struct clone_args *)args;
+	close(out[0]);
+	close(err[0]);
+	dup2(out[1], STDOUT_FILENO);
+	dup2(err[1], STDERR_FILENO);
 	execv(args->command, &args->argv[3]);
-	close((*args->out)[1]);
-	close((*args->err)[1]);
+	close(out[1]);
+	close(err[1]);
 	return 0;
 }
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
@@ -41,10 +45,6 @@ int main(int argc, char *argv[])
 	// Uncomment this block to pass the first stage
 	//
 	char *command = argv[3];
-	int out[2];
-	int err[2];
-	pipe(out);
-	pipe(err);
 
 	if (access("/tmp/docker_env", F_OK) != 0)
 	{
@@ -83,9 +83,7 @@ int main(int argc, char *argv[])
 	struct clone_args args;
 	args.command = command;
 	args.argv = argv;
-	args.out = &out;
-	args.err = &err;
-	int child_pid = clone(worker, stack + sizeof(stack), CLONE_NEWPID, (void*)&args);
+	int child_pid = clone(worker, stack + sizeof(stack), CLONE_NEWPID, (void *)&args);
 	if (child_pid == -1)
 	{
 		printf("Error forking!");
