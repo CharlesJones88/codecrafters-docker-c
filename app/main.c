@@ -136,6 +136,7 @@ int main(int argc, char *argv[])
 	}
 
 	system("cp /usr/local/bin/docker-explorer /tmp/docker_env/usr/local/bin/");
+	system("echo 'nameserver 8.8.8.8' > /etc/resolv.conf");
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
@@ -143,8 +144,7 @@ int main(int argc, char *argv[])
 		perror("chroot /tmp/docker_env");
 		return 1;
 	}
-	system("echo 'nameserver 8.8.4.4' | sudo tee -a /etc/resolv.conf");
-	system("cat /etc/resolv.conf");
+	system("echo 'nameserver 8.8.4.4' > /etc/resolv.conf");
 
 	pipe(out);
 	pipe(err);
