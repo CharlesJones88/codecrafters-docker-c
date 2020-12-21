@@ -24,8 +24,7 @@ int err[2];
 
 int worker(void *arg)
 {
-	struct clone_args *args = (struct clone_args *)args;
-	printf("Running child\n");
+	struct clone_args *args = (struct clone_args *)arg;
 	close(out[0]);
 	close(err[0]);
 	dup2(out[1], STDOUT_FILENO);
