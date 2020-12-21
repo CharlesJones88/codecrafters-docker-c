@@ -16,20 +16,20 @@
 struct clone_args {
 	char *command;
 	char **argv;
-	int *out;
-	int *err;
+	int **out;
+	int **err;
 };
 
 int worker(void *arg)
 {
 	struct clone_args *args = (struct clone_args*)args;
-	close(args->out[0]);
-	close(args->err[0]);
-	dup2(args->out[1], STDOUT_FILENO);
-	dup2(args->err[1], STDERR_FILENO);
+	close((*args->out)[0]);
+	close((*args->err)[0]);
+	dup2((*args->out)[1], STDOUT_FILENO);
+	dup2((*args->err)[1], STDERR_FILENO);
 	execv(args->command, &args->argv[3]);
-	close(args->out[1]);
-	close(args->err[1]);
+	close((*args->out)[1]);
+	close((*args->err)[1]);
 	return 0;
 }
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
@@ -83,8 +83,8 @@ int main(int argc, char *argv[])
 	struct clone_args args;
 	args.command = command;
 	args.argv = argv;
-	args.out = out;
-	args.err = err;
+	args.out = &out;
+	args.err = &err;
 	int child_pid = clone(worker, stack + sizeof(stack), CLONE_NEWPID, (void*)&args);
 	if (child_pid == -1)
 	{
