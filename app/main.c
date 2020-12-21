@@ -128,7 +128,7 @@ int main(int argc, char *argv[])
 			perror("mkdir");
 			return 1;
 		}
-		if (mkdir("tmp/docker_env/etc/ssl", 0777) != 0)
+		if (mkdir("/tmp/docker_env/etc/ssl", 0777) != 0)
 		{
 			perror("mkdir");
 			return 1;
