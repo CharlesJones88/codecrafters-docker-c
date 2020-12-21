@@ -16,7 +16,6 @@
 
 const char *AUTH_URL = "https://auth.docker.io/token";
 const char *DOCKER_HUB_REGISTRY_URL = "registry.hub.docker.com";
-const char *PREPREND_IMAGE = "library/";
 
 struct clone_args
 {
@@ -27,6 +26,36 @@ struct clone_args
 int out[2];
 int err[2];
 
+struct string {
+  char *ptr;
+  size_t len;
+};
+
+void init_string(struct string *s) {
+  s->len = 0;
+  s->ptr = malloc(s->len+1);
+  if (s->ptr == NULL) {
+    fprintf(stderr, "malloc() failed\n");
+    exit(EXIT_FAILURE);
+  }
+  s->ptr[0] = '\0';
+}
+
+size_t writefunc(void *ptr, size_t size, size_t nmemb, struct string *s)
+{
+  size_t new_len = s->len + size*nmemb;
+  s->ptr = realloc(s->ptr, new_len+1);
+  if (s->ptr == NULL) {
+    fprintf(stderr, "realloc() failed\n");
+    exit(EXIT_FAILURE);
+  }
+  memcpy(s->ptr+s->len, ptr, size*nmemb);
+  s->ptr[new_len] = '\0';
+  s->len = new_len;
+
+  return size*nmemb;
+}
+
 int worker(void *arg)
 {
 	struct clone_args *args = (struct clone_args *)arg;
@@ -34,8 +63,31 @@ int worker(void *arg)
 	close(err[0]);
 	dup2(out[1], STDOUT_FILENO);
 	dup2(err[1], STDERR_FILENO);
+	char *img = args->argv[2];
+	CURL *curl = curl_easy_init();
+	CURLcode res;
 
-	execv(args->command, &args->argv[3]);
+	if (curl)
+	{
+		struct string s;
+		init_string(&s);
+		char buffer[BUFSIZ];
+		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
+		curl_easy_setopt(curl, CURLOPT_URL, buffer);
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
+		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
+
+		res = curl_easy_perform(curl);
+
+		if (res != CURLE_OK)
+		{
+			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+		}
+		printf("%s\n", s.ptr);
+		free(s.ptr);
+	}
+
+	// execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
 	return 0;
@@ -44,6 +96,8 @@ int worker(void *arg)
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
 {
+	curl_global_init(CURL_GLOBAL_DEFAULT);
+
 	printf("%s\n", argv[2]);
 	// Disable output buffering
 	setbuf(stdout, NULL);
@@ -125,6 +179,7 @@ int main(int argc, char *argv[])
 	int code = WEXITSTATUS(waitstatus);
 	close(out[0]);
 	close(err[0]);
+	curl_global_cleanup();
 	return code;
 	// }
 
