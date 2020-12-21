@@ -75,7 +75,6 @@ int worker(void *arg)
 		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
 		char *url = &buffer[0];
 		curl_easy_setopt(curl, CURLOPT_URL, url);
-		curl_easy_setopt(curl, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V6);
 		curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
@@ -133,6 +132,7 @@ int main(int argc, char *argv[])
 	}
 
 	system("cp /usr/local/bin/docker-explorer /tmp/docker_env/usr/local/bin/");
+	system("cat /etc/resolve.conf");
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
