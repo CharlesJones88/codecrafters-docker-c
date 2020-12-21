@@ -143,7 +143,7 @@ int main(int argc, char *argv[])
 		perror("chroot /tmp/docker_env");
 		return 1;
 	}
-	system("echo 'nameserver 8.8.4.4' | tee -a /etc/resolv.conf");
+	system("echo 'nameserver 8.8.4.4' | sudo tee -a /etc/resolv.conf");
 	system("cat /etc/resolv.conf");
 
 	pipe(out);
