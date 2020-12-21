@@ -8,10 +8,15 @@
 #include <sched.h>
 #include <sys/types.h>
 #include <sys/syscall.h>
+#include <curl/curl.h>
 
 #if !defined(CLONE_NEWPID)
 #define CLONE_NEWPID 0x20000000
 #endif
+
+const char *AUTH_URL = "https://auth.docker.io/token";
+const char *DOCKER_HUB_REGISTRY_URL = "registry.hub.docker.com";
+const char *PREPREND_IMAGE = "library/";
 
 struct clone_args
 {
@@ -29,6 +34,7 @@ int worker(void *arg)
 	close(err[0]);
 	dup2(out[1], STDOUT_FILENO);
 	dup2(err[1], STDERR_FILENO);
+
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
@@ -38,10 +44,7 @@ int worker(void *arg)
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
 {
-
-	for (int i = 0; i < argc; ++i) {
-		printf("%s\n", argv[i]);
-	}
+	printf("%s\n", argv[2]);
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
