@@ -56,7 +56,8 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-    printf(CLONE_NEWPID);
+    printf("%d\n", CLONE_NEWPID);
+	
 	int child_pid = fork();
 	if (child_pid == -1)
 	{
