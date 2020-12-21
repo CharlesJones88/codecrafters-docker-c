@@ -26,38 +26,34 @@ struct clone_args
 int out[2];
 int err[2];
 
-struct string
-{
-	char *ptr;
-	size_t len;
+struct string {
+  char *ptr;
+  size_t len;
 };
 
-void init_string(struct string *s)
-{
-	s->len = 0;
-	s->ptr = malloc(s->len + 1);
-	if (s->ptr == NULL)
-	{
-		fprintf(stderr, "malloc() failed\n");
-		exit(EXIT_FAILURE);
-	}
-	s->ptr[0] = '\0';
+void init_string(struct string *s) {
+  s->len = 0;
+  s->ptr = malloc(s->len+1);
+  if (s->ptr == NULL) {
+    fprintf(stderr, "malloc() failed\n");
+    exit(EXIT_FAILURE);
+  }
+  s->ptr[0] = '\0';
 }
 
 size_t writefunc(void *ptr, size_t size, size_t nmemb, struct string *s)
 {
-	size_t new_len = s->len + size * nmemb;
-	s->ptr = realloc(s->ptr, new_len + 1);
-	if (s->ptr == NULL)
-	{
-		fprintf(stderr, "realloc() failed\n");
-		exit(EXIT_FAILURE);
-	}
-	memcpy(s->ptr + s->len, ptr, size * nmemb);
-	s->ptr[new_len] = '\0';
-	s->len = new_len;
+  size_t new_len = s->len + size*nmemb;
+  s->ptr = realloc(s->ptr, new_len+1);
+  if (s->ptr == NULL) {
+    fprintf(stderr, "realloc() failed\n");
+    exit(EXIT_FAILURE);
+  }
+  memcpy(s->ptr+s->len, ptr, size*nmemb);
+  s->ptr[new_len] = '\0';
+  s->len = new_len;
 
-	return size * nmemb;
+  return size*nmemb;
 }
 
 int worker(void *arg)
@@ -67,6 +63,33 @@ int worker(void *arg)
 	close(err[0]);
 	dup2(out[1], STDOUT_FILENO);
 	dup2(err[1], STDERR_FILENO);
+	char *img = args->argv[2];
+	CURL *curl = curl_easy_init();
+	CURLcode res;
+
+	if (curl)
+	{
+		struct string s;
+		init_string(&s);
+		char buffer[BUFSIZ];
+		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
+		char *url = &buffer[0];
+		curl_easy_setopt(curl, CURLOPT_URL, url);
+		curl_easy_setopt(curl, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
+		curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
+		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
+
+		res = curl_easy_perform(curl);
+
+		if (res != CURLE_OK)
+		{
+			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+		}
+		printf("%s\n", s.ptr);
+		free(s.ptr);
+	}
+
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
@@ -120,32 +143,6 @@ int main(int argc, char *argv[])
 
 	pipe(out);
 	pipe(err);
-
-	char *img = argv[2];
-	CURL *curl = curl_easy_init();
-	CURLcode res;
-
-	if (curl)
-	{
-		struct string s;
-		init_string(&s);
-		char buffer[BUFSIZ];
-		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
-		char *url = &buffer[0];
-		curl_easy_setopt(curl, CURLOPT_URL, url);
-		curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
-		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
-		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
-
-		res = curl_easy_perform(curl);
-
-		if (res != CURLE_OK)
-		{
-			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
-		}
-		printf("%s\n", s.ptr);
-		free(s.ptr);
-	}
 
 	char stack[8192];
 	struct clone_args args;
