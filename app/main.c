@@ -9,14 +9,20 @@
 #include <sys/types.h>
 #include <sys/syscall.h>
 
-#ifndef __NR_pidfd_open
-#define __NR_pidfd_open 434 /* System call # on most architectures */
+#if !defined(CLONE_NEWPID)
+#define CLONE_NEWPID 0x20000000
 #endif
 
-static int
-pidfd_open(pid_t pid, unsigned int flags)
+int worker(char *command, char *argv[], int out[], int err[])
 {
-	return syscall(__NR_pidfd_open, pid, flags);
+	close(out[0]);
+	close(err[0]);
+	dup2(out[1], STDOUT_FILENO);
+	dup2(err[1], STDERR_FILENO);
+	execv(command, &argv[3]);
+	close(out[1]);
+	close(err[1]);
+	return 0;
 }
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
@@ -29,7 +35,6 @@ int main(int argc, char *argv[])
 	char *command = argv[3];
 	int out[2];
 	int err[2];
-	int code = 0;
 	pipe(out);
 	pipe(err);
 
@@ -66,49 +71,42 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	int child_pid = fork();
+	char stack[8192];
+	int child_pid = clone(worker, stack + sizeof(stack), CLONE_NEWPID, command, argv, out, err);
 	if (child_pid == -1)
 	{
 		printf("Error forking!");
 		return 1;
 	}
 
-	if (child_pid == 0)
-	{
-		// Replace current program with calling program
-		int pid_fd = pidfd_open(child_pid, 0);
-		setns(pid_fd, CLONE_NEWPID);
-		close(out[0]);
-		close(err[0]);
-		dup2(out[1], STDOUT_FILENO);
-		dup2(err[1], STDERR_FILENO);
-		execv(command, &argv[3]);
-		close(out[1]);
-		close(err[1]);
-	}
-	else
-	{
-		close(out[1]);
-		close(err[1]);
-		// We're in parent
+	// if (child_pid == 0)
+	// {
+	// 	// Replace current program with calling program
 
-		char std_out[1];
-		while (read(out[0], std_out, STDOUT_FILENO) > 0)
-		{
-			write(STDOUT_FILENO, std_out, STDOUT_FILENO);
-		}
-		char std_err[1];
-		while (read(err[0], std_err, STDERR_FILENO) > 0)
-		{
-			write(STDERR_FILENO, std_err, STDERR_FILENO);
-		}
-		int waitstatus;
-		wait(&waitstatus);
-		int code = WEXITSTATUS(waitstatus);
-		close(out[0]);
-		close(err[0]);
-		return code;
-	}
+	// }
+	// else
+	// {
+	close(out[1]);
+	close(err[1]);
+	// We're in parent
 
-	return 0;
+	char std_out[1];
+	while (read(out[0], std_out, STDOUT_FILENO) > 0)
+	{
+		write(STDOUT_FILENO, std_out, STDOUT_FILENO);
+	}
+	char std_err[1];
+	while (read(err[0], std_err, STDERR_FILENO) > 0)
+	{
+		write(STDERR_FILENO, std_err, STDERR_FILENO);
+	}
+	int waitstatus;
+	wait(&waitstatus);
+	int code = WEXITSTATUS(waitstatus);
+	close(out[0]);
+	close(err[0]);
+	return code;
+	// }
+
+	// return 0;
 }
