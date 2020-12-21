@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/wait.h>
@@ -6,17 +7,6 @@
 #include <sys/stat.h>
 #include <sched.h>
 #include <sys/types.h>
-
-void child_fn(int *out, int *err, char* command, char *argv[])
-{
-		close(out[0]);
-		close(err[0]);
-		dup2(out[1], STDOUT_FILENO);
-		dup2(err[1], STDERR_FILENO);
-		execv(command, &argv[3]);
-		close(out[1]);
-		close(err[1]);
-}
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
@@ -66,6 +56,7 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
+    printf(CLONE_NEWPID);
 	int child_pid = fork();
 	if (child_pid == -1)
 	{
@@ -76,7 +67,14 @@ int main(int argc, char *argv[])
 	if (child_pid == 0)
 	{
 		// Replace current program with calling program
-		child_fn(out, err, command, argv);
+		
+		close(out[0]);
+		close(err[0]);
+		dup2(out[1], STDOUT_FILENO);
+		dup2(err[1], STDERR_FILENO);
+		execv(command, &argv[3]);
+		close(out[1]);
+		close(err[1]);
 	}
 	else
 	{
