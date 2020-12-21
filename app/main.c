@@ -128,6 +128,11 @@ int main(int argc, char *argv[])
 			perror("mkdir");
 			return 1;
 		}
+		if (mkdir("tmp/docker_env/etc/ssl", 0777) != 0)
+		{
+			perror("mkdir");
+			return 1;
+		}
 		if (mkdir("/tmp/docker_env/usr/local", 0777) != 0)
 		{
 			perror("mkdir");
@@ -138,6 +143,7 @@ int main(int argc, char *argv[])
 			perror("mkdir");
 			return 1;
 		}
+		system("cp -R /etc/ssl /tmp/docker_env/etc/ssl");
 	}
 
 	system("cp /usr/local/bin/docker-explorer /tmp/docker_env/usr/local/bin/");
