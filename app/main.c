@@ -66,7 +66,8 @@ int main(int argc, char *argv[])
 	if (child_pid == 0)
 	{
 		// Replace current program with calling program
-		unshare(CLONE_NEWPID);
+		int pidfd = pidfd_open(child_pid, 0);
+		setns(pidfd, CLONE_NEWPID);
 		close(out[0]);
 		close(err[0]);
 		dup2(out[1], STDOUT_FILENO);
