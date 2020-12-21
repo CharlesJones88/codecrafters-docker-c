@@ -144,6 +144,7 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 	system("echo 'nameserver 8.8.4.4' | tee -a /etc/resolv.conf");
+	system("cat /etc/resolv.conf");
 
 	pipe(out);
 	pipe(err);
