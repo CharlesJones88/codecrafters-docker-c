@@ -34,6 +34,7 @@ int worker(void *arg)
 	close(err[1]);
 	return 0;
 }
+
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
 {
