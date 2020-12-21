@@ -16,8 +16,8 @@
 struct clone_args {
 	char *command;
 	char **argv;
-	int **out;
-	int **err;
+	int (*out)[2];
+	int (*err)[2];
 };
 
 int worker(void *arg)
