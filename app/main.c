@@ -132,7 +132,7 @@ int main(int argc, char *argv[])
 	}
 
 	system("cp /usr/local/bin/docker-explorer /tmp/docker_env/usr/local/bin/");
-	system("cat /etc/resolve.conf");
+	system("cat /etc/resolv.conf");
 
 	chdir("/tmp/docker_env");
 	if (chroot("/tmp/docker_env") != 0)
