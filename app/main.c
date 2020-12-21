@@ -29,6 +29,7 @@ int worker(void *arg)
 	close(err[0]);
 	dup2(out[1], STDOUT_FILENO);
 	dup2(err[1], STDERR_FILENO);
+	printf("%s\n", args->command);
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
