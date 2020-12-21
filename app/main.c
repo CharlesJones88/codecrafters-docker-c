@@ -21,8 +21,6 @@ struct clone_args
 
 int out[2];
 int err[2];
-pipe(out);
-pipe(err);
 
 int worker(void *arg)
 {
@@ -78,6 +76,9 @@ int main(int argc, char *argv[])
 		perror("chroot /tmp/docker_env");
 		return 1;
 	}
+
+	pipe(out);
+	pipe(err);
 
 	char stack[8192];
 	struct clone_args args;
