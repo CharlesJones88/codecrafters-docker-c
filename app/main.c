@@ -76,7 +76,7 @@ int worker(void *arg)
 		struct string s;
 		init_string(&s);
 		char buffer[BUFSIZ];
-		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
+		sprintf(buffer, "%s?service=%s&scope=repository:library/%s:pull,push", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
 		curl_easy_setopt(curl, CURLOPT_URL, buffer);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
