@@ -125,8 +125,7 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 						char digest_buff[BUFSIZ];
 						memcpy(digest_buff, &line[21], strlen(line) - 21 - 1);
 						digest_buff[strlen(line) - 21] = '\0';
-						printf("%s\n", digest_buff);
-						// memcpy(digest[digestCount++], digest_buff, strlen(digest_buff)); 
+						memcpy(digest[digestCount++], digest_buff, strlen(digest_buff));
 					}
 					line = strtok(NULL, "\n");
 				}
@@ -195,10 +194,15 @@ int worker(void *arg)
 	sprintf(token, "Authorization: Bearer %s", token_buff);
 
 	free(response);
-	
+
 	char digest[2][BUFSIZ];
 
 	get_manifest(token, img, digest);
+
+	for (int i = 0; i < 2; ++i)
+	{
+		printf("%s\n", digest[i]);
+	}
 
 	pull_layer(token, img, digest);
 
