@@ -157,7 +157,6 @@ void pull_layer(char *token, char *img, char (*digest)[BUFSIZ])
 		char layer_url[BUFSIZ];
 		sprintf(layer_url, "https://%s/v2/library/%s/blobs/%s", DOCKER_HUB_REGISTRY_URL, img, digest);
 		curl_easy_setopt(curl, CURLOPT_URL, layer_url);
-		curl_easy_setopt(curl, CURLOPT_VERBOSE, 1);
 		curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1);
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
@@ -199,6 +198,11 @@ int worker(void *arg)
 	char digest[2][BUFSIZ];
 
 	get_manifest(token, img, digest);
+
+	for (int i = 0; i < 2; ++i) 
+	{
+		printf("%s\n", digest[i]);
+	}
 
 	pull_layer(token, img, digest);
 
