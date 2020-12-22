@@ -137,6 +137,7 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 
 size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 {
+	printf("writing to file\n");
 	return fwrite(ptr, size, nmemb, stream);
 }
 
