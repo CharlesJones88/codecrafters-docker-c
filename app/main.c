@@ -127,7 +127,6 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 			header = strtok(NULL, "\n");
 		}
 	}
-	printf("%s\n", body);
 	*data = body;
 	*resp_headers = temp_headers;
 }
