@@ -116,7 +116,7 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 		while (line != NULL)
 		{
 			printf("line: %s\n", line);
-			if (strstr("fsLayers", line) != NULL)
+			if (strstr(line, "fsLayers") != NULL)
 			{
 				printf("found fsLayers");
 				while (strstr(line, "],") == NULL)
