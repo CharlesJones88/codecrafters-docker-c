@@ -115,6 +115,7 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 		char *line = strtok(body.ptr, "\n");
 		while (line != NULL)
 		{
+			printf("line: %s\n", line);
 			if (strstr("fsLayers", line) != NULL)
 			{
 				printf("found fsLayers");
