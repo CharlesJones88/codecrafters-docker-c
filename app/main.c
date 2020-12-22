@@ -158,12 +158,11 @@ void pull_layer(char *token, char *img, char *digest)
 		sprintf(layer_url, "https://%s/v2/library/%s/blobs/%s", DOCKER_HUB_REGISTRY_URL, img, digest);
 		curl_easy_setopt(curl, CURLOPT_URL, layer_url);
 		curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1);
+		curl_easy_setopt(curl, CURLOPT_VERBOSE, 1);
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
-		printf("making request");
 		res = curl_easy_perform(curl);
-		printf("endpoint called\n");
 
 		if (res != CURLE_OK)
 		{
