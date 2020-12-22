@@ -89,13 +89,14 @@ int worker(void *arg)
 		}
 		char token[1971];
 		memcpy(token, &s.ptr[10], 1970);
-		printf("%s\n", s.ptr);
+		char *buffer = strtok(s.ptr, "\",\"");
+		printf("%s\n", buffer);
 		free(s.ptr);
 
 		struct curl_slist* headers = NULL;
 		char token_buff[2048];
 		sprintf(token_buff, "Authorization: Bearer %s", token);
-		printf("%s\n", token_buff);
+		// printf("%s\n", token_buff);
 		headers = curl_slist_append(headers, token_buff);
 	}
 
