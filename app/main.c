@@ -177,11 +177,10 @@ int worker(void *arg)
 	
 	char digest[2][BUFSIZ];
 
-	get_manifest(&s, token, img, &digest[0]);
+	get_manifest(token, img, &digest[0]);
 
 	pull_layer(token, img, digest);
 
-	free(s.ptr);
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
