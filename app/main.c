@@ -152,7 +152,7 @@ void pull_layer(char *token, char *img, char *digest)
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, NULL);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
-
+		printf("making request");
 		res = curl_easy_perform(curl);
 		printf("endpoint called\n");
 
