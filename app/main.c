@@ -32,12 +32,6 @@ struct string
 	size_t len;
 };
 
-struct auth_response 
-{
-	char *token;
-
-}
-
 void init_string(struct string *s)
 {
 	s->len = 0;
@@ -64,20 +58,6 @@ size_t writefunc(void *ptr, size_t size, size_t nmemb, struct string *s)
 	s->len = new_len;
 
 	return size * nmemb;
-}
-
-char* get_token(char *data) 
-{
-	int c = 0;
-	const unsigned int BUFFERSIZE = 256;
-	char buffer[BUFFERSIZE];
-	memset(buffer, 0, BUFFERSIZE * sizeof(char));
-	while (data[c++] != '{');
-
-	while (data[c] != '}')
-	{
-
-	}
 }
 
 int worker(void *arg)
@@ -109,7 +89,7 @@ int worker(void *arg)
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
 		char token[1971];
-		memcpy(token, s.ptr[13], 1970);
+		memcpy(token, &s.ptr[13], 1970);
 		printf("%s\n", token);
 		free(s.ptr);
 	}
