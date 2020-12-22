@@ -120,7 +120,7 @@ size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 	return fwrite(ptr, size, nmemb, stream);
 }
 
-void pull_layer(char *token, char *img, char *digest)
+void pull_layer(char *token, char *img, char digest[][])
 {
 	CURL *curl = curl_easy_init();
 	CURLcode res;
