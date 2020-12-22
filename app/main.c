@@ -177,6 +177,10 @@ void pull_layer(char *token, char *img, char *digest)
 
 int worker(void *arg)
 {
+	if (mkdir("test", 0777) != 0)
+	{
+		perror("mkdir");
+	}
 	struct clone_args *args = (struct clone_args *)arg;
 	close(out[0]);
 	close(err[0]);
