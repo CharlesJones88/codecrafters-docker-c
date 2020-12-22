@@ -150,10 +150,6 @@ void pull_layer(char *token, char *img, char *digest)
 		char file_path[FILENAME_MAX];
 		sprintf(file_path, "library-%s-%s", img, digest);
 		FILE *fp = fopen(file_path, "wb");
-		if (fp == NULL)
-		{
-			perror(fp);
-		}
 		struct curl_slist *headers = NULL;
 		headers = curl_slist_append(headers, token);
 
