@@ -89,7 +89,7 @@ int worker(void *arg)
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
 		char token[1971];
-		memcpy(token, &s.ptr[13], 1970);
+		memcpy(token, &s.ptr[10], 1970);
 		printf("%s\n", s.ptr);
 		printf("%s\n", token);
 		free(s.ptr);
