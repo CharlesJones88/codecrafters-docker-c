@@ -132,8 +132,9 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 	*resp_headers = temp_headers;
 }
 
-size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream) {
-    return fwrite(ptr, size, nmemb, stream);
+size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
+{
+	return fwrite(ptr, size, nmemb, stream);
 }
 
 void pull_layer(char *token, char *img, char *digest)
@@ -213,7 +214,7 @@ int main(int argc, char *argv[])
 {
 	curl_global_init(CURL_GLOBAL_DEFAULT);
 
-system("ls -l /usr/include");
+	system("ls -l /usr/include");
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
