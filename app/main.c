@@ -145,7 +145,6 @@ void pull_layer(char *token, char *img, char *digest)
 
 	if (curl)
 	{
-		printf("pulling layer");
 		char file_path[FILENAME_MAX];
 		sprintf(file_path, "library/%s", img);
 		FILE *fp = fopen(file_path, "wb");
@@ -166,6 +165,7 @@ void pull_layer(char *token, char *img, char *digest)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
+		printf("file written");
 	}
 }
 
