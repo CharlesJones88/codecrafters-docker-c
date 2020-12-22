@@ -15,6 +15,7 @@
 #endif
 
 const char *AUTH_URL = "https://auth.docker.io/token";
+const char *DOCKER_REGISTRY_URL = "registry.docker.io";
 const char *DOCKER_HUB_REGISTRY_URL = "registry.hub.docker.com";
 
 struct clone_args
@@ -76,7 +77,7 @@ int worker(void *arg)
 		struct string s;
 		init_string(&s);
 		char buffer[BUFSIZ];
-		sprintf(buffer, "%s?service=%s&scope=repository:library/%s:pull,push", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
+		sprintf(buffer, "%s?service=%s&scope=repository:library/%s:pull,push", AUTH_URL, DOCKER_REGISTRY_URL, img);
 		curl_easy_setopt(curl, CURLOPT_URL, buffer);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
@@ -92,14 +93,30 @@ int worker(void *arg)
 		char token[4096];
 		memcpy(token, &s.ptr[10], 4096);
 		token[strlen(token) - 1] = '\0';
-		printf("%s\n", token);
 		free(s.ptr);
 
 		struct curl_slist* headers = NULL;
 		char token_buff[2048];
 		sprintf(token_buff, "Authorization: Bearer %s", token);
-		// printf("%s\n", token_buff);
 		headers = curl_slist_append(headers, token_buff);
+
+		curl = curl_easy_init();
+		init_string(&s);
+		char manifest[BUFSIZ];
+		sprintf(manifest, "%s/v2/library/%s/manifests/latest", DOCKER_HUB_REGISTRY_URL, img);
+		curl_easy_setopt(curl, CURLOPT_URL, manifest);
+		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
+		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
+
+		res = curl_easy_perform(curl);
+
+		if (res != CURLE_OK)
+		{
+			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+		}
+
+		printf(s.ptr);
 	}
 
 	execv(args->command, &args->argv[3]);
