@@ -214,7 +214,8 @@ int main(int argc, char *argv[])
 {
 	curl_global_init(CURL_GLOBAL_DEFAULT);
 
-system("which jq");
+system("which jq\n");
+system("is it here?\n");
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
