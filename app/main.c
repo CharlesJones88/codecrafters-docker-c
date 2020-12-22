@@ -113,15 +113,21 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
 		char *line = strtok(body.ptr, "\n");
+		int digestCount = 0;
 		while (line != NULL)
 		{
-			printf("line: %s\n", line);
 			if (strstr(line, "fsLayers") != NULL)
 			{
-				printf("found fsLayers");
 				while (strstr(line, "],") == NULL)
 				{
-					printf("%s\n", line);
+					if (strstr(line, "blobSum"))
+					{
+						char digest_buff[BUFSIZ];
+						memcpy(digest_buff, &line[12], strlen(line) - 12);
+						digest_buff[strlen(line) - 12] = '\0';
+						printf("%s\n", digest_buff);
+						// memcpy(digest[digestCount++], digest_buff, strlen(digest_buff)); 
+					}
 					line = strtok(NULL, "\n");
 				}
 			}
