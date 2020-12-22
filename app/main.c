@@ -86,7 +86,7 @@ char *get_token(char *img)
 	}
 }
 
-void get_manifest(char *token, char *img, char *digest)
+void get_manifest(char *token, char *img, char **digest)
 {
 	CURL *curl = curl_easy_init();
 	CURLcode res;
