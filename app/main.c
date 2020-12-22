@@ -108,7 +108,7 @@ int worker(void *arg)
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
-
+		printf("making request\n");
 		res = curl_easy_perform(curl);
 
 		if (res != CURLE_OK)
