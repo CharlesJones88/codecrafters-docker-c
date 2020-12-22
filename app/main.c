@@ -112,7 +112,9 @@ int worker(void *arg)
 	if (curl)
 	{
 		struct string s;
+		struct string resp_headers;
 		init_string(&s);
+		init_string(&resp_headers);
 
 		struct curl_slist *headers = NULL;
 		headers = curl_slist_append(headers, token_buff);
@@ -123,6 +125,8 @@ int worker(void *arg)
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
+		curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, writefunc);
+		curl_easy_setopt(curl, CURLOPT_HEADERDATA, &resp_headers);
 		res = curl_easy_perform(curl);
 
 		if (res != CURLE_OK)
@@ -130,6 +134,7 @@ int worker(void *arg)
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
 
+		printf("%s\n", resp_headers.ptr);
 		printf("%s\n", s.ptr);
 	}
 
