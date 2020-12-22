@@ -89,7 +89,8 @@ int worker(void *arg)
 		}
 		char *data = strtok(s.ptr, ",");
 		char token[4096];
-		memcpy(token, &s.ptr[9], 4096);
+		memcpy(token, &s.ptr[10], 4096);
+		token[strlen(token) - 1] = '\0';
 		printf("%s\n", token);
 		free(s.ptr);
 
