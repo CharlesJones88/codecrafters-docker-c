@@ -90,6 +90,7 @@ int worker(void *arg)
 		}
 		char token[1971];
 		memcpy(token, &s.ptr[13], 1970);
+		printf("%s\n", s.ptr);
 		printf("%s\n", token);
 		free(s.ptr);
 	}
