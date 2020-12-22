@@ -87,12 +87,12 @@ int worker(void *arg)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-		printf("%s\n", s.ptr);
 
 		char *data = strtok(s.ptr, ",");
 		char token[4096];
 		memcpy(token, &s.ptr[10], 4096);
 		token[strlen(token) - 1] = '\0';
+		printf("%s\n", token);
 		free(s.ptr);
 
 		struct curl_slist* headers = NULL;
