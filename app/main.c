@@ -195,7 +195,7 @@ int worker(void *arg)
 
 	get_manifest(&s, &resp_headers, token, img, &digest[0]);
 
-	get_layer(token, img, digest);
+	pull_layer(token, img, digest);
 
 	free(s.ptr);
 	free(resp_headers.ptr);
