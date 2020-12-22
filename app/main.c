@@ -133,7 +133,7 @@ int worker(void *arg)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-		char *header = strtok(resp_headers.ptr, '\n');
+		char *header = strtok(resp_headers.ptr, "\n");
 		char digest[BUFSIZ];
 		while (header != NULL)
 		{
