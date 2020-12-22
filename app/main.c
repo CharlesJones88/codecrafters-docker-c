@@ -144,6 +144,7 @@ int worker(void *arg)
 				printf("%s\n", digest);
 				break;
 			}
+			header = strtok(NULL, "\n");
 		}
 	}
 
