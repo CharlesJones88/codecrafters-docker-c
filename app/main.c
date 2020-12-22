@@ -9,6 +9,7 @@
 #include <sys/types.h>
 #include <sys/syscall.h>
 #include <curl/curl.h>
+#include <json-c/json.h>
 
 #if !defined(CLONE_NEWPID)
 #define CLONE_NEWPID 0x20000000
@@ -31,6 +32,12 @@ struct string
 	char *ptr;
 	size_t len;
 };
+
+struct auth_response 
+{
+	char *token;
+
+}
 
 void init_string(struct string *s)
 {
@@ -60,6 +67,20 @@ size_t writefunc(void *ptr, size_t size, size_t nmemb, struct string *s)
 	return size * nmemb;
 }
 
+char* get_token(char *data) 
+{
+	int c = 0;
+	const unsigned int BUFFERSIZE = 256;
+	char buffer[BUFFERSIZE];
+	memset(buffer, 0, BUFFERSIZE * sizeof(char));
+	while (data[c++] != '{');
+
+	while (data[c] != '}')
+	{
+
+	}
+}
+
 int worker(void *arg)
 {
 	struct clone_args *args = (struct clone_args *)arg;
@@ -79,7 +100,6 @@ int worker(void *arg)
 		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
 		char *url = &buffer[0];
 		curl_easy_setopt(curl, CURLOPT_URL, url);
-		curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
 
@@ -89,7 +109,9 @@ int worker(void *arg)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-		printf("%s\n", s.ptr);
+		char token[1971];
+		memcpy(token, s.ptr[13], 1970);
+		printf("%s\n", token);
 		free(s.ptr);
 	}
 
