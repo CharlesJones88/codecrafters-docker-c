@@ -77,8 +77,7 @@ int worker(void *arg)
 		init_string(&s);
 		char buffer[BUFSIZ];
 		sprintf(buffer, "%s?service=%s&scope=repository:library/%s", AUTH_URL, DOCKER_HUB_REGISTRY_URL, img);
-		char *url = &buffer[0];
-		curl_easy_setopt(curl, CURLOPT_URL, url);
+		curl_easy_setopt(curl, CURLOPT_URL, buffer);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
 
@@ -90,9 +89,12 @@ int worker(void *arg)
 		}
 		char token[1971];
 		memcpy(token, &s.ptr[10], 1970);
-		printf("%s\n", s.ptr);
-		printf("%s\n", token);
 		free(s.ptr);
+
+		struct curl_slist* headers = NULL;
+		char token_buff[2048];
+		sprintf(token_buff, "Authorization: Bearer %s", token);
+		headers = curl_slist_append(headers, token_buff);
 	}
 
 	execv(args->command, &args->argv[3]);
