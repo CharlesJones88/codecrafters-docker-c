@@ -134,6 +134,7 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 size_t write_file(void *ptr, size_t size, size_t nmemb, FILE *stream)
 {
 	size_t written = fwrite(ptr, size, nmemb, stream);
+	printf("written to file");
 	return written;
 }
 
@@ -195,7 +196,6 @@ int worker(void *arg)
 	get_manifest(&s, &resp_headers, token, img, &digest[0]);
 
 	pull_layer(token, img, digest);
-	system("ls -l");
 
 	free(s.ptr);
 	free(resp_headers.ptr);
