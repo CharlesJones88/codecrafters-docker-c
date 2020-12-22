@@ -119,7 +119,7 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 			if (strstr(header, "Docker-Content-Digest") != NULL)
 			{
 				int count = strlen("Docker-Content-Digest: ");
-				memcpy(digest, &header[count], strlen(header) - count);
+				memcpy(digest, &header[count], strlen(header) - count - 1);
 				digest[strlen(header) - count] = '\0';
 				break;
 			}
