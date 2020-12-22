@@ -86,6 +86,49 @@ char *get_token(char *img)
 	}
 }
 
+void get_manifest(struct string *data, struct string *resp_headers, char *token, char *img, char *digest)
+{
+	CURL *curl = curl_easy_init();
+	CURLcode res;
+
+	struct string body = *data;
+	struct string temp_headers = *resp_headers;
+
+	if (curl)
+	{
+		struct curl_slist *headers = NULL;
+		headers = curl_slist_append(headers, token);
+
+		char manifest[BUFSIZ];
+		sprintf(manifest, "https://%s/v2/library/%s/manifests/latest", DOCKER_HUB_REGISTRY_URL, img);
+		curl_easy_setopt(curl, CURLOPT_URL, manifest);
+		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
+		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
+		curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, writefunc);
+		curl_easy_setopt(curl, CURLOPT_HEADERDATA, &temp_headers);
+		res = curl_easy_perform(curl);
+
+		if (res != CURLE_OK)
+		{
+			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+		}
+		char *header = strtok(temp_headers.ptr, "\n");
+		while (header != NULL)
+		{
+			if (strstr(header, "Docker-Content-Digest") != NULL)
+			{
+				int count = strlen("Docker-Content-Digest: ");
+				memcpy(digest, &header[count], strlen(header) - count);
+				break;
+			}
+			header = strtok(NULL, "\n");
+		}
+	}
+	*data = body;
+	*resp_headers = temp_headers;
+}
+
 int worker(void *arg)
 {
 	struct clone_args *args = (struct clone_args *)arg;
@@ -98,55 +141,21 @@ int worker(void *arg)
 	char *response = get_token(img);
 
 	char *data = strtok(response, ",");
-	char token[4096];
-	memcpy(token, &response[10], 4096);
-	token[strlen(token) - 1] = '\0';
-	char token_buff[2048];
-	sprintf(token_buff, "Authorization: Bearer %s", token);
+	char token_buff[4096];
+	memcpy(token_buff, &response[10], 4096);
+	token_buff[strlen(token_buff) - 1] = '\0';
+	char token[2048];
+	sprintf(token, "Authorization: Bearer %s", token_buff);
 
 	free(response);
+	struct string s;
+	struct string resp_headers;
+	init_string(&s);
+	init_string(&resp_headers);
+	char digest[BUFSIZ];
 
-	CURL *curl = curl_easy_init();
-	CURLcode res;
-
-	if (curl)
-	{
-		struct string s;
-		struct string resp_headers;
-		init_string(&s);
-		init_string(&resp_headers);
-
-		struct curl_slist *headers = NULL;
-		headers = curl_slist_append(headers, token_buff);
-
-		char manifest[BUFSIZ];
-		sprintf(manifest, "https://%s/v2/library/%s/manifests/latest", DOCKER_HUB_REGISTRY_URL, img);
-		curl_easy_setopt(curl, CURLOPT_URL, manifest);
-		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
-		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
-		curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, writefunc);
-		curl_easy_setopt(curl, CURLOPT_HEADERDATA, &resp_headers);
-		res = curl_easy_perform(curl);
-
-		if (res != CURLE_OK)
-		{
-			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
-		}
-		char *header = strtok(resp_headers.ptr, "\n");
-		char digest[BUFSIZ];
-		while (header != NULL)
-		{
-			if (strstr(header, "Docker-Content-Digest") != NULL)
-			{
-				int count = strlen("Docker-Content-Digest: ");
-				memcpy(digest, &header[count], strlen(header) - count);
-				printf("%s\n", digest);
-				break;
-			}
-			header = strtok(NULL, "\n");
-		}
-	}
+	get_manifest(&s, &resp_headers, token, img, &digest[0]);
+	printf("%s\n", digest);
 
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
