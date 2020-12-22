@@ -173,7 +173,6 @@ void pull_layer(char *token, char *img, char *digest)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-		system("ls");
 	}
 }
 
@@ -259,7 +258,6 @@ int main(int argc, char *argv[])
 
 	for (int i = 0; i < 2; ++i)
 	{
-		printf("%s\n", digest[i]);
 		pull_layer(token, img, digest[i]);
 	}
 
