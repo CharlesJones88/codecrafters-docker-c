@@ -169,6 +169,9 @@ void pull_layer(char *token, char *img, char *digest)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
+		char command[BUFSIZ];
+		sprintf(command, "tar -xzvf %s", file_path);
+		system(command);
 	}
 }
 
