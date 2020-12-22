@@ -140,7 +140,7 @@ size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 	return fwrite(ptr, size, nmemb, stream);
 }
 
-void pull_layer(char *token, char *img, char (*digest)[BUFSIZ])
+void pull_layer(char *token, char *img, char *digest)
 {
 	CURL *curl = curl_easy_init();
 	CURLcode res;
@@ -199,12 +199,11 @@ int worker(void *arg)
 
 	get_manifest(token, img, digest);
 
-	for (int i = 0; i < 2; ++i) 
+	for (int i = 0; i < 2; ++i)
 	{
 		printf("%s\n", digest[i]);
+		pull_layer(token, img, digest[i]);
 	}
-
-	pull_layer(token, img, digest);
 
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
