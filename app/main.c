@@ -214,7 +214,7 @@ int main(int argc, char *argv[])
 {
 	curl_global_init(CURL_GLOBAL_DEFAULT);
 
-	system("ls -l /usr/include");
+system("which jq");
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
