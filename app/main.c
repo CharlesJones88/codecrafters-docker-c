@@ -151,7 +151,7 @@ void pull_layer(char *token, char *img, char *digest)
 	if (curl)
 	{
 		char file_path[FILENAME_MAX];
-		sprintf(file_path, "library/%s", img);
+		sprintf(file_path, "library-%s", img);
 		FILE *fp = fopen(file_path, "wb");
 		system("pwd");
 		if (fp == NULL)
