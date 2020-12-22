@@ -91,10 +91,9 @@ int worker(void *arg)
 		memcpy(token, &s.ptr[10], 1970);
 		free(s.ptr);
 
-		struct curl_slist* headers = NULL;
+		struct curl_slist *headers = NULL;
 		char token_buff[2048];
 		sprintf(token_buff, "Authorization: Bearer %s", token);
-		printf("%s\n", token_buff);
 		headers = curl_slist_append(headers, token_buff);
 	}
 
@@ -107,13 +106,16 @@ int worker(void *arg)
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[])
 {
+	for (int i = 0; i < argc; ++i)
+	{
+		printf("%s\n", argv[i]);
+	}
 	curl_global_init(CURL_GLOBAL_DEFAULT);
 
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
 	// Uncomment this block to pass the first stage
-	//
 	char *command = argv[3];
 
 	if (access("/tmp/docker_env", F_OK) != 0)
