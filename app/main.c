@@ -177,7 +177,7 @@ int worker(void *arg)
 	
 	char digest[2][BUFSIZ];
 
-	get_manifest(token, img, &digest[0]);
+	get_manifest(token, img, digest);
 
 	pull_layer(token, img, digest);
 
