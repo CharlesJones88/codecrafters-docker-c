@@ -177,39 +177,11 @@ void pull_layer(char *token, char *img, char *digest)
 
 int worker(void *arg)
 {
-	if (mkdir("test", 0777) != 0)
-	{
-		perror("mkdir");
-	}
-	system("ls");
 	struct clone_args *args = (struct clone_args *)arg;
 	close(out[0]);
 	close(err[0]);
 	dup2(out[1], STDOUT_FILENO);
 	dup2(err[1], STDERR_FILENO);
-	char *img = args->argv[2];
-
-	char *response = get_token(img);
-
-	char *data = strtok(response, ",");
-	char token_buff[4096];
-	memcpy(token_buff, &response[10], 4096);
-	token_buff[strlen(token_buff) - 1] = '\0';
-	char token[2048];
-	sprintf(token, "Authorization: Bearer %s", token_buff);
-
-	free(response);
-
-	char digest[2][BUFSIZ];
-
-	get_manifest(token, img, digest);
-
-	for (int i = 0; i < 2; ++i)
-	{
-		printf("%s\n", digest[i]);
-		pull_layer(token, img, digest[i]);
-	}
-
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
@@ -265,6 +237,30 @@ int main(int argc, char *argv[])
 	system("cp /etc/resolv.conf /tmp/docker_env/etc/");
 
 	chdir("/tmp/docker_env");
+
+	char *img = argv[2];
+
+	char *response = get_token(img);
+
+	char *data = strtok(response, ",");
+	char token_buff[4096];
+	memcpy(token_buff, &response[10], 4096);
+	token_buff[strlen(token_buff) - 1] = '\0';
+	char token[2048];
+	sprintf(token, "Authorization: Bearer %s", token_buff);
+
+	free(response);
+
+	char digest[2][BUFSIZ];
+
+	get_manifest(token, img, digest);
+
+	for (int i = 0; i < 2; ++i)
+	{
+		printf("%s\n", digest[i]);
+		pull_layer(token, img, digest[i]);
+	}
+
 	if (chroot("/tmp/docker_env") != 0)
 	{
 		perror("chroot /tmp/docker_env");
