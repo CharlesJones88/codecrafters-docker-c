@@ -131,6 +131,10 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 	*resp_headers = temp_headers;
 }
 
+size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream) {
+    return fwrite(ptr, size, nmemb, stream);
+}
+
 void pull_layer(char *token, char *img, char *digest)
 {
 	CURL *curl = curl_easy_init();
@@ -147,10 +151,9 @@ void pull_layer(char *token, char *img, char *digest)
 
 		char layer_url[BUFSIZ];
 		sprintf(layer_url, "https://%s/v2/library/%s/blobs/%s", DOCKER_HUB_REGISTRY_URL, img, digest);
-		printf("%s\n", layer_url);
 		curl_easy_setopt(curl, CURLOPT_URL, layer_url);
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, NULL);
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
 		printf("making request");
 		res = curl_easy_perform(curl);
