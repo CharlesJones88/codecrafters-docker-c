@@ -164,7 +164,6 @@ void pull_layer(char *token, char *img, char *digest)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-		system("ls");
 	}
 }
 
@@ -196,6 +195,7 @@ int worker(void *arg)
 	get_manifest(&s, &resp_headers, token, img, &digest[0]);
 
 	pull_layer(token, img, digest);
+	system("ls");
 
 	free(s.ptr);
 	free(resp_headers.ptr);
