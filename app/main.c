@@ -137,10 +137,7 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 
 size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
 {
-	printf("writing to file\n");
-	size_t written = fwrite(ptr, size, nmemb, stream);
-	printf("%d\n", written);
-	return written;
+	return fwrite(ptr, size, nmemb, stream);
 }
 
 void pull_layer(char *token, char *img, char *digest)
