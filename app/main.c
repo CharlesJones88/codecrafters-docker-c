@@ -120,6 +120,7 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 			{
 				int count = strlen("Docker-Content-Digest: ");
 				memcpy(digest, &header[count], strlen(header) - count);
+				digest[strlen(header) - count] = '\0';
 				break;
 			}
 			header = strtok(NULL, "\n");
