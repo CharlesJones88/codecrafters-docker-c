@@ -172,6 +172,7 @@ void pull_layer(char *token, char *img, char *digest)
 		char command[BUFSIZ];
 		sprintf(command, "tar -xzf %s", file_path);
 		system(command);
+		remove(file_path);
 	}
 }
 
