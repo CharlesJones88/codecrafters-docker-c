@@ -86,13 +86,13 @@ char *get_token(char *img)
 	}
 }
 
-void get_manifest(struct string *data, struct string *resp_headers, char *token, char *img, char *digest)
+void get_manifest(char *token, char *img, char *digest)
 {
 	CURL *curl = curl_easy_init();
 	CURLcode res;
 
-	struct string body = *data;
-	struct string temp_headers = *resp_headers;
+	struct string body;
+	init_string(&body);
 
 	if (curl)
 	{
@@ -105,8 +105,6 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
-		curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, writefunc);
-		curl_easy_setopt(curl, CURLOPT_HEADERDATA, &temp_headers);
 
 		res = curl_easy_perform(curl);
 
@@ -114,21 +112,7 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-		char *header = strtok(temp_headers.ptr, "\n");
-		while (header != NULL)
-		{
-			if (strstr(header, "Docker-Content-Digest") != NULL)
-			{
-				int count = strlen("Docker-Content-Digest: ");
-				memcpy(digest, &header[count], strlen(header) - count - 1);
-				digest[strlen(header) - count] = '\0';
-				break;
-			}
-			header = strtok(NULL, "\n");
-		}
 	}
-	*data = body;
-	*resp_headers = temp_headers;
 }
 
 size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream)
@@ -190,18 +174,14 @@ int worker(void *arg)
 	sprintf(token, "Authorization: Bearer %s", token_buff);
 
 	free(response);
-	struct string s;
-	struct string resp_headers;
-	init_string(&s);
-	init_string(&resp_headers);
-	char digest[BUFSIZ];
+	
+	char digest[2][BUFSIZ];
 
-	get_manifest(&s, &resp_headers, token, img, &digest[0]);
+	get_manifest(&s, token, img, &digest[0]);
 
 	pull_layer(token, img, digest);
 
 	free(s.ptr);
-	free(resp_headers.ptr);
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
@@ -212,9 +192,9 @@ int worker(void *arg)
 int main(int argc, char *argv[])
 {
 	curl_global_init(CURL_GLOBAL_DEFAULT);
-system("which ruby");
 	// Disable output buffering
 	setbuf(stdout, NULL);
+	system("which python3");
 
 	// Uncomment this block to pass the first stage
 	char *command = argv[3];
