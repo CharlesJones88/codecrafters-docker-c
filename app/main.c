@@ -9,7 +9,6 @@
 #include <sys/types.h>
 #include <sys/syscall.h>
 #include <curl/curl.h>
-#include <json-c/json.h>
 
 #if !defined(CLONE_NEWPID)
 #define CLONE_NEWPID 0x20000000
