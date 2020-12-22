@@ -123,8 +123,8 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 					if (strstr(line, "blobSum"))
 					{
 						char digest_buff[BUFSIZ];
-						memcpy(digest_buff, &line[21], strlen(line) - 21 - 1);
-						digest_buff[strlen(line) - 21] = '\0';
+						memcpy(digest_buff, &line[21], strlen(line) - 22);
+						digest_buff[strlen(line) - 22] = '\0';
 						memcpy(digest[digestCount++], digest_buff, strlen(digest_buff));
 					}
 					line = strtok(NULL, "\n");
