@@ -213,9 +213,7 @@ int worker(void *arg)
 int main(int argc, char *argv[])
 {
 	curl_global_init(CURL_GLOBAL_DEFAULT);
-
-system("which jq\n");
-system("is it here?\n");
+system("which ruby");
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
