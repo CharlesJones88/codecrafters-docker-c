@@ -156,7 +156,7 @@ int worker(void *arg)
 	char digest[BUFSIZ];
 
 	get_manifest(&s, &resp_headers, token, img, &digest[0]);
-	printf("%s\n", digest);
+	printf("%s", digest);
 
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
