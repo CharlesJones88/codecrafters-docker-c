@@ -107,6 +107,7 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
 		curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, writefunc);
 		curl_easy_setopt(curl, CURLOPT_HEADERDATA, &temp_headers);
+
 		res = curl_easy_perform(curl);
 
 		if (res != CURLE_OK)
@@ -128,6 +129,43 @@ void get_manifest(struct string *data, struct string *resp_headers, char *token,
 	}
 	*data = body;
 	*resp_headers = temp_headers;
+}
+
+size_t write_file(void *ptr, size_t size, size_t nmemb, FILE *stream)
+{
+	size_t written = fwrite(ptr, size, nmemb, stream);
+	return written;
+}
+
+void pull_layer(char *token, char *img, char *digest)
+{
+	CURL *curl = curl_easy_init();
+	CURLcode res;
+
+	if (curl)
+	{
+		char file_path[FILENAME_MAX];
+		sprintf(file_path, "library/%s", img);
+		FILE *fp = fopen(file_path, "wb");
+
+		struct curl_slist *headers = NULL;
+		headers = curl_slist_append(headers, token);
+
+		char layer_url[BUFSIZ];
+		sprintf(layer_url, "https://%s/v2/library/%s/blobs/%s", DOCKER_HUB_REGISTRY_URL, img, digest);
+		curl_easy_setopt(curl, CURLOPT_URL, layer_url);
+		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_file);
+		curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
+
+		res = curl_easy_perform(curl);
+
+		if (res != CURLE_OK)
+		{
+			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+		}
+		system("ls");
+	}
 }
 
 int worker(void *arg)
@@ -156,8 +194,11 @@ int worker(void *arg)
 	char digest[BUFSIZ];
 
 	get_manifest(&s, &resp_headers, token, img, &digest[0]);
-	printf("%s", digest);
 
+	get_layer(token, img, digest);
+
+	free(s.ptr);
+	free(resp_headers.ptr);
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
 	close(err[1]);
