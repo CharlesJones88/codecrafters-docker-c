@@ -94,6 +94,7 @@ int worker(void *arg)
 		struct curl_slist* headers = NULL;
 		char token_buff[2048];
 		sprintf(token_buff, "Authorization: Bearer %s", token);
+		printf("%s\n", token_buff);
 		headers = curl_slist_append(headers, token_buff);
 	}
 
