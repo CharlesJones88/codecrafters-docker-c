@@ -193,8 +193,6 @@ int main(int argc, char *argv[])
 	curl_global_init(CURL_GLOBAL_DEFAULT);
 	// Disable output buffering
 	setbuf(stdout, NULL);
-	system("python3 --version");
-	system("node -v");
 
 	// Uncomment this block to pass the first stage
 	char *command = argv[3];
