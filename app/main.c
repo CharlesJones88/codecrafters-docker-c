@@ -133,9 +133,18 @@ int worker(void *arg)
 		{
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
-
-		printf("%s\n", resp_headers.ptr);
-		printf("%s\n", s.ptr);
+		char *header = strtok(resp_headers.ptr, '\n');
+		char digest[BUFSIZ];
+		while (header != NULL)
+		{
+			if (strstr(header, "Docker-Content-Digest") != NULL)
+			{
+				int count = strlen("Docker-Content-Digest: ");
+				memcpy(digest, &header[count], strlen(header) - count);
+				printf("%s\n", digest);
+				break;
+			}
+		}
 	}
 
 	execv(args->command, &args->argv[3]);
