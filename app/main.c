@@ -61,17 +61,10 @@ size_t writefunc(void *ptr, size_t size, size_t nmemb, struct string *s)
 	return size * nmemb;
 }
 
-int worker(void *arg)
+char *get_token(char *img)
 {
-	struct clone_args *args = (struct clone_args *)arg;
-	close(out[0]);
-	close(err[0]);
-	dup2(out[1], STDOUT_FILENO);
-	dup2(err[1], STDERR_FILENO);
-	char *img = args->argv[2];
 	CURL *curl = curl_easy_init();
 	CURLcode res;
-
 	if (curl)
 	{
 		struct string s;
@@ -89,35 +82,53 @@ int worker(void *arg)
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
 
-		char *data = strtok(s.ptr, ",");
-		char token[4096];
-		memcpy(token, &s.ptr[10], 4096);
-		token[strlen(token) - 1] = '\0';
-		free(s.ptr);
-
-		struct curl_slist* headers = NULL;
-		char token_buff[2048];
-		sprintf(token_buff, "Authorization: Bearer %s", token);
-		headers = curl_slist_append(headers, token_buff);
-
-		curl = curl_easy_init();
-		init_string(&s);
-		char manifest[BUFSIZ];
-		sprintf(manifest, "%s/v2/library/%s/manifests/latest", DOCKER_HUB_REGISTRY_URL, img);
-		curl_easy_setopt(curl, CURLOPT_URL, manifest);
-		curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
-		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
-		printf("making request\n");
-		res = curl_easy_perform(curl);
-
-		if (res != CURLE_OK)
-		{
-			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
-		}
-
-		printf(s.ptr);
+		return s.ptr;
 	}
+}
+
+int worker(void *arg)
+{
+	struct clone_args *args = (struct clone_args *)arg;
+	close(out[0]);
+	close(err[0]);
+	dup2(out[1], STDOUT_FILENO);
+	dup2(err[1], STDERR_FILENO);
+	char *img = args->argv[2];
+
+	char *response = get_token(img);
+
+	char *data = strtok(response, ",");
+	char token[4096];
+	memcpy(token, &response[10], 4096);
+	token[strlen(token) - 1] = '\0';
+	char token_buff[2048];
+	sprintf(token_buff, "Authorization: Bearer %s", token);
+
+	free(response);
+
+	CURL *curl = curl_easy_init();
+	CURLcode res;
+
+	struct string s;
+	init_string(&s);
+
+	struct curl_slist *headers = NULL;
+	headers = curl_slist_append(headers, token_buff);
+
+	char manifest[BUFSIZ];
+	sprintf(manifest, "%s/v2/library/%s/manifests/latest", DOCKER_HUB_REGISTRY_URL, img);
+	curl_easy_setopt(curl, CURLOPT_URL, manifest);
+	curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writefunc);
+	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &s);
+	res = curl_easy_perform(curl);
+
+	if (res != CURLE_OK)
+	{
+		fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+	}
+
+	printf("%s\n", s.ptr);
 
 	execv(args->command, &args->argv[3]);
 	close(out[1]);
