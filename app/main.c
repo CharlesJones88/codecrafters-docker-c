@@ -89,8 +89,8 @@ int worker(void *arg)
 		}
 		char token[1971];
 		memcpy(token, &s.ptr[10], 1970);
-		char *buffer = strtok(s.ptr, "\",\"");
-		printf("%s\n", buffer);
+		char *data = strtok(s.ptr, "\",\"");
+		printf("%s\n", data);
 		free(s.ptr);
 
 		struct curl_slist* headers = NULL;
