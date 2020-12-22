@@ -113,6 +113,19 @@ void get_manifest(char *token, char *img, char (*digest)[BUFSIZ])
 			fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
 		}
 		printf("%s\n", body.ptr);
+		char *line = strtok(body.ptr, "\n");
+		while (line != NULL)
+		{
+			if (strstr("fsLayers", line))
+			{
+				while (strstr(line, "],") == NULL)
+				{
+					printf("%s\n", line);
+					line = strtok(NULL, "\n");
+				}
+			}
+			line = strtok(NULL, "\n");
+		}
 	}
 }
 
