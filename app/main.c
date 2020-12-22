@@ -154,9 +154,9 @@ void pull_layer(char *token, char *img, char *digest)
 		sprintf(file_path, "library/%s", img);
 		FILE *fp = fopen(file_path, "wb");
 
-		if (fp)
+		if (fp == NULL)
 		{
-			printf("file open");
+			perror(fp);
 		}
 		struct curl_slist *headers = NULL;
 		headers = curl_slist_append(headers, token);
